@@ -1,6 +1,7 @@
 import { Routes, Route, Link, useParams } from 'react-router';
 import { site } from './content/site.js';
 import { koi } from './content/koi.js';
+import Pond from './pages/Pond.jsx';
 
 // Step 1 placeholder: each route shows its name so we can check routing works.
 // Each one gets replaced by a real page in src/pages/ in later build steps.
@@ -24,7 +25,7 @@ function Placeholder({ name }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Placeholder name="Pond" />} />
+      <Route path="/" element={<Pond />} />
       <Route path="/about" element={<Placeholder name="About" />} />
       <Route path="/writing/:slug" element={<Placeholder name="Writing" />} />
       <Route path="/projects" element={<Placeholder name="Projects" />} />

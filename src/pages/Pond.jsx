@@ -1,0 +1,80 @@
+import { useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { site, links } from '../content/site.js';
+import { koi } from '../content/koi.js';
+import { createPond } from '../pond/scene.js';
+import './Pond.css';
+
+// Only allow web links, email links and files from this site (e.g. /cv.pdf).
+const isSafeUrl = (u) => /^https?:\/\//.test(u) || /^mailto:/.test(u) || /^\/[\w./-]+$/.test(u);
+const padLinks = links.filter((l) => l.url && isSafeUrl(l.url));
+const labelled = koi.filter((k) => k.label && k.goesTo);
+const [firstName, ...rest] = site.name.split(' ');
+
+export default function Pond() {
+  const navigate = useNavigate();
+  const canvasRef = useRef(null);
+  const titleRef = useRef(null);
+  const menuRef = useRef(null);
+  const pillRefs = useRef([]);
+  const padRefs = useRef([]);
+
+  // Start the pond animation when the page appears, stop it when we leave.
+  useEffect(() => {
+    const pond = createPond({
+      canvas: canvasRef.current,
+      titleEl: titleRef.current,
+      menuEl: menuRef.current,
+      pillEls: pillRefs.current,
+      padEls: padRefs.current,
+      koiList: koi,
+      linkList: padLinks,
+      onKoiClick: (k) => navigate(k.goesTo),
+    });
+    return pond.destroy;
+  }, [navigate]);
+
+  return (
+    <div className="pond">
+      {/* The drawing. aria-hidden: screen readers skip it and use the real links below. */}
+      <canvas ref={canvasRef} aria-hidden="true" />
+
+      <header className="pond-title" ref={titleRef}>
+        <h1>
+          {firstName} <em>{rest.join(' ')}</em>
+        </h1>
+        <p>{site.tagline}</p>
+        <p className="hint">{site.hint}</p>
+      </header>
+
+      {/* Lily pads with a lotus: real links, placed over the drawn pads by scene.js. */}
+      {padLinks.map((l, i) => (
+        <a
+          key={l.label}
+          ref={(el) => (padRefs.current[i] = el)}
+          className="pad-link"
+          href={l.url}
+          target={l.url.startsWith('http') ? '_blank' : undefined}
+          rel="noopener noreferrer"
+        >
+          <span className="pill">{l.label} <span className="arrow" aria-hidden="true">↗</span></span>
+        </a>
+      ))}
+
+      {/* Labels that follow the koi. Hidden from screen readers and Tab: the menu below covers them. */}
+      {labelled.map((k, i) => (
+        <Link key={k.goesTo} ref={(el) => (pillRefs.current[i] = el)} to={k.goesTo} className="pill koi-pill" aria-hidden="true" tabIndex={-1}>
+          {k.label} <span className="arrow">↗</span>
+        </Link>
+      ))}
+
+      {/* Fallback menu: moving fish are hard to tap on phones. */}
+      <nav className="swim-menu" ref={menuRef} aria-label="Sections">
+        <span>Or swim straight to:</span>
+        {labelled.map((k) => (
+          <Link key={k.goesTo} to={k.goesTo}>{k.label}</Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

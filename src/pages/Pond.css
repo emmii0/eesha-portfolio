@@ -1,0 +1,134 @@
+/* Pond page. Colours: water #0a2422, cream text #f3eee6, lotus pink #f4a3bd. */
+.pond {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0a2422;
+}
+.pond canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+
+/* Big centred title, like the reference site. pointer-events: none lets clicks reach the water. */
+.pond-title {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: max-content;
+  max-width: 92vw;
+  text-align: center;
+  pointer-events: none;
+}
+.pond-title h1 {
+  margin: 0;
+  font: 400 clamp(56px, 11vw, 136px) / 0.95 'Instrument Serif', Georgia, serif;
+  color: #f6f1e9;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 30px rgba(0, 20, 20, 0.45);
+}
+.pond-title h1 em {
+  font-style: italic;
+  padding-right: 0.06em;
+  background: linear-gradient(100deg, #fbe3ea, #f4a3bd 55%, #f39a86);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 18px rgba(0, 20, 20, 0.45));
+}
+.pond-title p {
+  margin: 0.9em 0 0;
+  font: 400 clamp(15px, 1.6vw, 18px) / 1.4 Geist, system-ui, sans-serif;
+  color: rgba(243, 238, 230, 0.85);
+  text-shadow: 0 1px 12px rgba(0, 20, 20, 0.6);
+}
+.pond-title .hint {
+  margin-top: 0.5em;
+  font-size: 13px;
+  color: rgba(243, 238, 230, 0.55);
+}
+
+/* Glassy label pills (koi labels and lily pad links). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font: 500 14px / 1 Geist, system-ui, sans-serif;
+  color: #f3eee6;
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(12, 34, 32, 0.38);
+  border: 1px solid rgba(243, 238, 230, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+.pill .arrow {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.koi-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  will-change: transform;
+}
+.koi-pill.is-on,
+.pad-link:hover .pill,
+.pad-link:focus-visible .pill {
+  background: rgba(243, 238, 230, 0.92);
+  color: #10201e;
+  border-color: transparent;
+}
+
+.pad-link {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+}
+.pad-link .pill {
+  position: absolute;
+  top: 100%;
+  margin-top: 6px;
+}
+
+/* Bottom fallback menu. */
+.swim-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 18px;
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom));
+  font: 400 14px Geist, system-ui, sans-serif;
+  color: rgba(243, 238, 230, 0.6);
+  background: linear-gradient(transparent, rgba(3, 14, 14, 0.7));
+}
+.swim-menu a {
+  min-height: 44px; /* big enough to tap */
+  display: inline-flex;
+  align-items: center;
+  color: #f3eee6;
+  text-decoration: none;
+}
+.swim-menu a:hover {
+  color: #f4a3bd;
+}

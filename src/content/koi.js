@@ -10,4 +10,6 @@ export const koi = [
   { pattern: 'tancho', size: 0.8 },
   { pattern: 'ogon', size: 0.7 },
   { pattern: 'kohaku', size: 0.72 },
+  { pattern: 'ogon', size: 0.9 },
+  { pattern: 'showa', size: 0.75 },
 ];
