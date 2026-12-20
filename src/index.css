@@ -1,0 +1,4 @@
+/* Global styles. Real look and feel arrives in step 3. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #061616; color: #eef5f0; }
+a { color: #f0743a; }
