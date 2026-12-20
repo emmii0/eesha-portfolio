@@ -11,7 +11,8 @@ const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyV
 /**
  * canvas:     the <canvas> to draw on (it should be width: 100% of the page)
  * getBlocks:  (pageWidth) => blocks for flow.js, sized for this width
- * getObstacles: (t, col, layout) => list of circles/boxes the text must avoid at time t (seconds)
+ * getObstacles: (t, col, pageWidth) => circles/boxes the text must avoid at time t (seconds).
+ *               Return the very same array again when nothing moved, and the layout is reused.
  * drawExtras: optional (ctx, t, col) => draw things on top of the text (e.g. the dragon)
  */
 export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) {
@@ -41,11 +42,18 @@ export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) 
   function frame(now) {
     const t = now / 1000;
     if (page.blocks) {
-      const obstacles = getObstacles(t, page.col);
-      const { lines, bottom } = layoutFlow(page.blocks, page.col, TOP, obstacles);
+      const obstacles = getObstacles(t, page.col, page.w);
+      // Same obstacles as last frame (e.g. the dragon is asleep): reuse the layout instead of redoing it.
+      if (obstacles !== page.lastObs || page.blocks !== page.lastBlocks) {
+        page.layout = layoutFlow(page.blocks, page.col, TOP, obstacles);
+        page.lastObs = obstacles;
+        page.lastBlocks = page.blocks;
+      }
+      const { lines, bottom } = page.layout;
 
-      // Canvas height follows the text, but only ever grows, so the page doesn't jump while you scroll.
-      const h = Math.ceil(bottom + 60);
+      // Canvas height follows the text (at least one screen tall, so the dragon can fly anywhere you see),
+      // but only ever grows, so the page doesn't jump while you scroll.
+      const h = Math.ceil(Math.max(bottom + 60, window.innerHeight));
       if (h > page.height || canvas.width === 0) {
         page.height = Math.max(h, page.height);
         const dpr = Math.min(2, window.devicePixelRatio || 1);

@@ -1,8 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { about } from '../content/about.js';
 import { createTextPage } from '../text/textPage.js';
+import { createDragon } from '../dragon/dragon.js';
 import './Paper.css';
+
+// The flight plays once per visit, and never with "reduce motion" on.
+function shouldFly() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try {
+    return sessionStorage.getItem('dragonFlown') !== '1';
+  } catch {
+    return true;
+  }
+}
 
 // Text blocks for the canvas, sized for the page width.
 // Fonts: Instrument Serif for the big title (as on the pond), Shippori Mincho for reading.
@@ -17,32 +28,23 @@ function aboutBlocks(w) {
   ];
 }
 
-// STEP 5 TEST: a circle that drifts around the column. The dragon replaces it in step 6.
-function testCircle(t, col) {
-  const r = Math.max(48, col.w * 0.14);
-  return [{ x: col.x + col.w * (0.5 + 0.42 * Math.sin(t * 0.5)), y: 300 + 220 * Math.sin(t * 0.37), r }];
-}
-function drawTestCircle(ctx, t, col, colors) {
-  const [c] = testCircle(t, col);
-  ctx.fillStyle = colors.ink;
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, c.r - 10, 0, Math.PI * 2); // drawn a little smaller than the obstacle, so text keeps a margin
-  ctx.fill();
-  ctx.globalAlpha = 1;
-}
-
 export default function About() {
   const canvasRef = useRef(null);
+  const dragonRef = useRef(null);
+  const [flying, setFlying] = useState(shouldFly);
 
   useEffect(() => {
+    // The dragon decides where it is each frame; the text page flows the text around it.
+    const dragon = (dragonRef.current = createDragon({ fly: flying, onSleep: () => setFlying(false) }));
     const page = createTextPage({
       canvas: canvasRef.current,
       getBlocks: aboutBlocks,
-      getObstacles: testCircle,
-      drawExtras: drawTestCircle,
+      getObstacles: dragon.obstacles,
+      drawExtras: (ctx, t, col, colors) => dragon.draw(ctx, t, colors),
     });
     return page.destroy;
+    // Only on first appearance: later changes to `flying` come from the dragon itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -50,6 +52,11 @@ export default function About() {
       <nav className="topbar" aria-label="Site">
         <Link to="/">← Pond</Link>
         <span aria-current="page">About</span>
+        {flying && (
+          <button type="button" className="skip" onClick={() => dragonRef.current?.skip()} aria-label="Skip the dragon's flight">
+            Skip ›
+          </button>
+        )}
       </nav>
 
       {/* The canvas shows the text visually; screen readers and search engines read the copy below instead. */}
