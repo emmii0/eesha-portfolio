@@ -5,6 +5,7 @@
 // small clawed legs, gold belly stripe, red tail tuft). No wings.
 import { buildPath, pointAt } from './path.js';
 import { TOP } from '../text/textPage.js';
+import { createCat } from './cat.js';
 
 const TAU = Math.PI * 2;
 const N = 56; // body segments
@@ -43,8 +44,14 @@ export function createDragon({ fly, onSleep }) {
     path: null, dur: 9, t0: null, u: 0, hd: 0, lastT: 0,
     P: [], F: [], Nn: [], // body points, forward directions, sideways (normal) directions
     sparks: [], fired: 0, fireUntil: 0, zs: [], nextZ: 0, sleepObs: null,
-    eyeOpen: false, // the cat (step 7) will use this to wake one eye
+    eyeOpen: false, // true while the cat paws at it
+    spot: null, // where the cat stops beside the coil
   };
+  const cat = reduce ? null : createCat(); // no cat with "reduce motion" on
+  const FLICK = 15; // the last 15 tail segments flick when the cat wakes it
+
+  // How far tail segment i swings sideways in a flick (0 for the rest of the body).
+  const flickAmp = (i) => Math.max(0, i - (N - FLICK)) * 0.8 * D.k;
 
   // Spike height on the back at segment i: tall near the head, small towards the tail.
   const spikeH = (i) => D.k * (i < 14 ? 12 - i * 0.3 : 7 * (1 - (i / N) * 0.6));
@@ -82,6 +89,8 @@ export function createDragon({ fly, onSleep }) {
     }
     D.path = buildPath(pts);
     D.dur = clamp(D.path.L / (430 * k), 8, 10); // seconds for the whole flight
+    // The cat stops just right of the coil (kept on screen), walking in from beyond the right edge.
+    D.spot = { stop: Math.min(C.x + R * 0.92 + 22 * k, w - 26 * k), start: w + 60 * k, y: C.y + R * 0.62, k };
     D.sleepObs = null;
   }
 
@@ -163,15 +172,22 @@ export function createDragon({ fly, onSleep }) {
       D.zs.push({ x: P[0][0] + 8 * k, y: P[0][1] - 18 * k, t0: t });
     }
     D.zs = D.zs.filter((z) => t - z.t0 < 2.6);
+
+    if (cat && D.state === 'sleep') {
+      cat.update(t, dt, D.spot);
+      D.eyeOpen = cat.disturbing(t);
+    }
   }
 
   // Circles the text must keep out of. Once asleep they are worked out once and never change,
   // so the text stays perfectly still (br = extra room for the breathing).
   function makeObstacles(br) {
     const { P, F, Nn, W, k } = D, m = 7 * k + 4, obs = [];
-    for (let i = 0; i < N; i++) obs.push({ x: P[i][0], y: P[i][1], r: W[i] * br + (i < N - 6 ? spikeH(i) * 0.6 : 0) + m });
+    for (let i = 0; i < N; i++) obs.push({ x: P[i][0], y: P[i][1], r: W[i] * br + (i < N - 6 ? spikeH(i) * 0.6 : 0) + m + (cat ? flickAmp(i) : 0) });
     obs.push({ x: P[0][0] + F[0][0] * 16 * k, y: P[0][1] + F[0][1] * 16 * k, r: 26 * k + m }); // head, horns, mane
     for (const i of [9, 31]) obs.push({ x: P[i][0] + Nn[i][0] * (W[i] + 9 * k), y: P[i][1] + Nn[i][1] * (W[i] + 9 * k), r: 11 * k + m }); // legs
+    // The cat's spot is kept clear from the start, so its visits never push the text.
+    if (cat) { const s = D.spot; obs.push({ x0: s.stop - 44 * k, y0: s.y - 30 * k, x1: s.start, y1: s.y + 18 * k }); }
     return obs;
   }
 
@@ -424,10 +440,29 @@ export function createDragon({ fly, onSleep }) {
     c.save();
     c.lineCap = 'round';
     c.lineJoin = 'round';
+
+    // Tail flick while the cat paws: shift the tail sideways for drawing only (the text doesn't move).
+    const restP = D.P;
+    if (D.eyeOpen) {
+      D.P = restP.map((p, i) => {
+        const a = Math.sin(t * 16 + i * 0.6) * flickAmp(i);
+        return [p[0] + D.Nn[i][0] * a, p[1] + D.Nn[i][1] * a];
+      });
+    }
     tailTuft(c, t);
     // Pieces of 7 segments, overlapping by 1 so no seams show.
     for (let b = N - 1; b > 0; b -= 7) chunk(c, Math.max(0, b - 8), b, Math.max(0, b - 6), br, t, ink, paper);
     head(c, t, ink, paper);
+    D.P = restP;
+
+    // A red "!" just above the coil, over the head, when the cat wakes it.
+    if (D.eyeOpen) {
+      c.fillStyle = RED;
+      c.font = `${Math.round(40 * D.k)}px "Instrument Serif", Georgia, serif`;
+      c.textAlign = 'center';
+      c.fillText('!', D.P[0][0], D.C.y - D.R - 4 * D.k);
+    }
+    if (cat && D.state === 'sleep') cat.draw(c, t, D.spot);
 
     for (const s of D.sparks) {
       c.globalAlpha = s.life / s.max;
