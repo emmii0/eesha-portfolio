@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { site, links } from '../content/site.js';
 import { koi } from '../content/koi.js';
 import { createPond } from '../pond/scene.js';
+import { coverScreen } from '../components/Veil.jsx';
 import './Pond.css';
 
 // Only allow web links, email links and files from this site (e.g. /cv.pdf).
@@ -10,6 +11,8 @@ const isSafeUrl = (u) => /^https?:\/\//.test(u) || /^mailto:/.test(u) || /^\/[\w
 const padLinks = links.filter((l) => l.url && isSafeUrl(l.url));
 const labelled = koi.filter((k) => k.label && k.goesTo);
 const [firstName, ...rest] = site.name.split(' ');
+// About and writing pages are paper-coloured; the rest stay pond-coloured.
+const fadeColor = (path) => (path.startsWith('/about') || path.startsWith('/writing') ? 'var(--paper)' : 'var(--water)');
 
 export default function Pond() {
   const navigate = useNavigate();
@@ -18,10 +21,11 @@ export default function Pond() {
   const menuRef = useRef(null);
   const pillRefs = useRef([]);
   const padRefs = useRef([]);
+  const pondRef = useRef(null);
 
   // Start the pond animation when the page appears, stop it when we leave.
   useEffect(() => {
-    const pond = createPond({
+    const pond = (pondRef.current = createPond({
       canvas: canvasRef.current,
       titleEl: titleRef.current,
       menuEl: menuRef.current,
@@ -29,10 +33,18 @@ export default function Pond() {
       padEls: padRefs.current,
       koiList: koi,
       linkList: padLinks,
-      onKoiClick: (k) => navigate(k.goesTo),
-    });
+      // Called a moment into the leap: fade the screen, then change page underneath the cover.
+      onKoiClick: (k) => coverScreen(fadeColor(k.goesTo), () => navigate(k.goesTo)),
+    }));
     return pond.destroy;
   }, [navigate]);
+
+  // Bottom menu: plain clicks make the matching koi leap; Ctrl/Cmd-click still opens a new tab.
+  const onMenuClick = (e, path) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    pondRef.current?.leapTo(path);
+  };
 
   return (
     <div className="pond">
@@ -72,7 +84,7 @@ export default function Pond() {
       <nav className="swim-menu" ref={menuRef} aria-label="Sections">
         <span>Or swim straight to:</span>
         {labelled.map((k) => (
-          <Link key={k.goesTo} to={k.goesTo}>{k.label}</Link>
+          <Link key={k.goesTo} to={k.goesTo} onClick={(e) => onMenuClick(e, k.goesTo)}>{k.label}</Link>
         ))}
       </nav>
     </div>

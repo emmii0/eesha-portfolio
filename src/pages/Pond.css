@@ -132,3 +132,15 @@
 .swim-menu a:hover {
   color: #f4a3bd;
 }
+
+/* During the koi leap, everything except the drawing fades away so the leaping fish is the focus. */
+.pond-title,
+.pad-link,
+.swim-menu {
+  transition: opacity 0.35s ease;
+}
+.pond.is-leaving .pond-title,
+.pond.is-leaving .pill,
+.pond.is-leaving .swim-menu {
+  opacity: 0;
+}

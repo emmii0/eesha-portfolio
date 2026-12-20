@@ -1,4 +1,30 @@
-/* Global styles. Real look and feel arrives in step 3. */
+/* Global styles shared by every page. */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; background: #061616; color: #eef5f0; }
 a { color: #f0743a; }
+
+/* Shared colours. The paper colour turns dark when the visitor's device is in dark mode. */
+:root {
+  --water: #0a2422;
+  --paper: #f3ede1;
+  --ink: #1c1a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #131715; --ink: #ebe5d8; }
+}
+
+/* Page-transition cover (see components/Veil.jsx). */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.veil.on {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil { transition: none; }
+}

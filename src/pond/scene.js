@@ -66,7 +66,7 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
 
     // --- Update ---
     s.hover = null;
-    if (s.px >= 0) s.hover = s.koi.find((k) => k.goesTo && koiHit(k, s.px, s.py)) || null;
+    if (s.px >= 0 && !s.leap) s.hover = s.koi.find((k) => k.goesTo && koiHit(k, s.px, s.py)) || null;
     canvas.style.cursor = s.hover ? 'pointer' : '';
     for (const k of s.koi) {
       k.hover = k === s.hover;
@@ -95,7 +95,7 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
     ctx.drawImage(shadow, 12, 20, w, h); // offset = the fish are swimming above the floor
     ctx.globalAlpha = 1;
 
-    for (const k of s.koi) drawKoi(ctx, k, t);
+    for (const k of s.koi) if (s.leap?.k !== k) drawKoi(ctx, k, t);
     drawMoon(ctx, s.moon, w * 0.74, h * 0.13, t);
     drawBokeh(ctx, s.bokeh, dot, w, h, t, dt);
 
@@ -105,6 +105,21 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
       if (p.lotus) drawSprite(ctx, p.lotus, p.x + p.r * 0.1, p.y - p.r * 0.05 + bob, Math.sin(t * 0.5 + p.seed) * 0.05, p.hover ? 1.08 : 1);
     }
     for (const p of s.petals) drawSprite(ctx, petalSprite, p.x, p.y, p.a, p.s);
+
+    // The leaping koi is drawn last, above the pads: it grows (coming up out of the water) and fades a little.
+    if (s.leap) {
+      const { k, t0 } = s.leap;
+      const p = Math.min(1, (t - t0) / 0.75);
+      const e = p * p * (3 - 2 * p); // "smoothstep": starts and ends gently
+      const sc = 1 + e * 1.6;
+      ctx.save();
+      ctx.globalAlpha = 1 - e * 0.5;
+      ctx.translate(k.x, k.y);
+      ctx.scale(sc, sc);
+      ctx.translate(-k.x, -k.y);
+      drawKoi(ctx, k, t);
+      ctx.restore();
+    }
     drawRipples(ctx, s.ripples, t);
 
     // --- Move the label pills so they follow their fish (eased, so they glide instead of jitter) ---
@@ -118,6 +133,7 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
       k.ly += (ty - k.ly) * Math.min(1, dt * 3);
       k.pill.style.transform = `translate3d(${k.lx}px, ${k.ly}px, 0)`;
       k.pill.classList.toggle('is-on', k.hover || k.pillHover);
+      k.pill.style.opacity = s.leap?.k === k ? '0' : '';
     }
 
     raf = requestAnimationFrame(frame);
@@ -134,12 +150,22 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
     const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     s.ripples.push({ x, y, t0: s.t, max: 60, life: 1.6 });
     const k = s.koi.find((f) => f.goesTo && koiHit(f, x, y));
-    if (k) {
-      k.boost = true;
-      for (let i = 0; i < 3; i++) s.ripples.push({ x: k.x, y: k.y, t0: s.t + i * 0.12, max: 90 + i * 40, life: 1.4 });
-      onKoiClick(k);
-    }
+    if (k) leap(k);
   };
+
+  // A labelled koi was chosen: it dashes forward and leaps, then onKoiClick starts the page change.
+  let leapTimer = 0;
+  function leap(k) {
+    if (s.leap) return; // already leaving
+    if (reduce) return onKoiClick(k); // reduced motion: no leap, just go
+    s.leap = { k, t0: s.t };
+    k.boost = true;
+    canvas.parentElement.classList.add('is-leaving'); // CSS fades the title, labels and menu away
+    for (let i = 0; i < 3; i++) s.ripples.push({ x: k.x, y: k.y, t0: s.t + i * 0.12, max: 90 + i * 40, life: 1.4 });
+    leapTimer = setTimeout(() => onKoiClick(k), 250); // the fade starts while the koi is still rising
+  }
+  // Plain left-clicks only: Ctrl/Cmd-click should still open the page in a new tab as normal.
+  const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   const padHover = (p, on) => () => { p.hover = on; };
 
   resize();
@@ -147,9 +173,19 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
   const pillListeners = s.koi.filter((k) => k.pill).map((k) => {
     const enter = () => { k.pillHover = true; };
     const leave = () => { k.pillHover = false; };
+    const click = (e) => {
+      if (!isPlainClick(e)) return;
+      e.preventDefault(); // we navigate ourselves, after the leap
+      leap(k);
+    };
     k.pill.addEventListener('pointerenter', enter);
     k.pill.addEventListener('pointerleave', leave);
-    return () => { k.pill.removeEventListener('pointerenter', enter); k.pill.removeEventListener('pointerleave', leave); };
+    k.pill.addEventListener('click', click);
+    return () => {
+      k.pill.removeEventListener('pointerenter', enter);
+      k.pill.removeEventListener('pointerleave', leave);
+      k.pill.removeEventListener('click', click);
+    };
   });
   const padListeners = s.pads.filter((p) => p.el).map((p) => {
     const enter = padHover(p, true), leave = padHover(p, false);
@@ -165,8 +201,15 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
   let raf = requestAnimationFrame(frame);
 
   return {
+    // Used by the bottom menu: make the koi that goes to this page leap.
+    leapTo(path) {
+      const k = s.koi.find((f) => f.goesTo === path);
+      if (k) leap(k);
+      else onKoiClick({ goesTo: path });
+    },
     destroy() {
       cancelAnimationFrame(raf);
+      clearTimeout(leapTimer);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('click', onClick);

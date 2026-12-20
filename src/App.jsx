@@ -2,13 +2,15 @@ import { Routes, Route, Link, useParams } from 'react-router';
 import { site } from './content/site.js';
 import { koi } from './content/koi.js';
 import Pond from './pages/Pond.jsx';
+import Veil from './components/Veil.jsx';
 
-// Step 1 placeholder: each route shows its name so we can check routing works.
-// Each one gets replaced by a real page in src/pages/ in later build steps.
-function Placeholder({ name }) {
+// Placeholder pages: each gets replaced by a real page in src/pages/ in later build steps.
+// paper = the About/Writing paper colour, so the fade from the pond lands on the right colour.
+function Placeholder({ name, paper }) {
   const { slug } = useParams();
+  const style = { padding: 32, minHeight: '100vh', ...(paper && { background: 'var(--paper)', color: 'var(--ink)' }) };
   return (
-    <main style={{ padding: 32 }}>
+    <main style={style}>
       <h1>Hello from {site.name}</h1>
       <p>Page: {name}{slug ? ` / ${slug}` : ''}</p>
       <nav style={{ display: 'flex', gap: 16 }}>
@@ -24,13 +26,17 @@ function Placeholder({ name }) {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Pond />} />
-      <Route path="/about" element={<Placeholder name="About" />} />
-      <Route path="/writing/:slug" element={<Placeholder name="Writing" />} />
-      <Route path="/projects" element={<Placeholder name="Projects" />} />
-      <Route path="/design" element={<Placeholder name="Design" />} />
-      <Route path="*" element={<Placeholder name="Not found" />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<Pond />} />
+        <Route path="/about" element={<Placeholder name="About" paper />} />
+        <Route path="/writing/:slug" element={<Placeholder name="Writing" paper />} />
+        <Route path="/projects" element={<Placeholder name="Projects" />} />
+        <Route path="/design" element={<Placeholder name="Design" />} />
+        <Route path="*" element={<Placeholder name="Not found" />} />
+      </Routes>
+      {/* Page-transition cover, on top of every page */}
+      <Veil />
+    </>
   );
 }
