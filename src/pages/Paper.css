@@ -1,0 +1,42 @@
+/* Paper pages (About and Writing): ink on paper, dark mode via the variables in index.css. */
+.paper {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.paper-canvas {
+  display: block;
+  width: 100%;
+}
+
+/* Fixed top bar: ← Pond · About · (Writing menu and Skip button come later). */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 clamp(16px, 4vw, 40px);
+  height: 56px;
+  font: 500 14px Geist, system-ui, sans-serif;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar a {
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.topbar a:hover {
+  color: var(--seal);
+}
+.topbar [aria-current='page'] {
+  color: var(--soft);
+}

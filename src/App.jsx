@@ -3,6 +3,7 @@ import { site } from './content/site.js';
 import { koi } from './content/koi.js';
 import Pond from './pages/Pond.jsx';
 import Veil from './components/Veil.jsx';
+import About from './pages/About.jsx';
 
 // Placeholder pages: each gets replaced by a real page in src/pages/ in later build steps.
 // paper = the About/Writing paper colour, so the fade from the pond lands on the right colour.
@@ -29,7 +30,7 @@ export default function App() {
     <>
       <Routes>
         <Route path="/" element={<Pond />} />
-        <Route path="/about" element={<Placeholder name="About" paper />} />
+        <Route path="/about" element={<About />} />
         <Route path="/writing/:slug" element={<Placeholder name="Writing" paper />} />
         <Route path="/projects" element={<Placeholder name="Projects" />} />
         <Route path="/design" element={<Placeholder name="Design" />} />
