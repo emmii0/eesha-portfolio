@@ -1,6 +1,7 @@
 // Koi: each fish is a chain of points (a "spine"). The head swims and every point
 // follows the one in front of it at a fixed distance, so the body bends as it turns.
 // The extra points after the body form the long, flowing tail.
+import { swimRoute } from './route.js';
 import { TAU, clamp, rand, angDiff } from './util.js';
 
 const BODY = 16; // points from nose to the base of the tail
@@ -29,7 +30,7 @@ export function makeKoi(cfg, w, h) {
     ...cfg,
     pat: PATTERNS[cfg.pattern] || PATTERNS.kohaku,
     x: rand(0.15, 0.85) * w, y: rand(0.2, 0.8) * h,
-    a: cfg.goesTo ? 0 : rand(0, TAU), // heading (direction it faces); set in sizeKoi for labelled fish
+    a: rand(0, TAU), // heading (direction it faces)
     turn: 0, v: 0, ph: rand(0, TAU), seed: rand(0, 100),
     tx: 0, ty: 0, retarget: 0, // where it is swimming to, and when to pick a new spot
     hover: false, pillHover: false,
@@ -57,13 +58,6 @@ export function sizeKoi(k, w, h, speedScale) {
   // (If points start closer together than the spacing, the chain folds into a zig-zag.)
   if (!k.laidOut) {
     k.laidOut = true;
-    // Labelled fish start facing the middle, with room behind them for the tail.
-    if (k.goesTo) {
-      const m = k.len * 1.6;
-      k.x = clamp(k.x, Math.min(m, w / 2), Math.max(w - m, w / 2));
-      k.y = clamp(k.y, Math.min(m, h / 2), Math.max(h - m, h / 2));
-      k.a = rand(0, TAU);
-    }
     let d = 0;
     for (let i = 0; i < ALL; i++) {
       k.pts[i].x = k.x - Math.cos(k.a) * d;
@@ -73,7 +67,7 @@ export function sizeKoi(k, w, h, speedScale) {
   }
 }
 
-export function updateKoi(k, dt, w, h) {
+function wander(k, dt, w, h) {
   // Pick a new place to swim to every few seconds, or when it gets there.
   k.retarget -= dt;
   if (k.retarget <= 0 || Math.hypot(k.tx - k.x, k.ty - k.y) < k.len * 0.8) {
@@ -85,32 +79,19 @@ export function updateKoi(k, dt, w, h) {
   // Max turn depends on speed: the circle it swims in is never tighter than its body is long,
   // otherwise the spine folds up into a "U".
   const maxTurn = Math.max(0.15, k.v / (k.len * 0.9));
-  let need = clamp(angDiff(Math.atan2(k.ty - k.y, k.tx - k.x), k.a), -1, 1);
-  let ease = 1.2;
-  // Labelled fish never leave the pond. Picture the circle it would swim if it turned hard left, and
-  // the one for hard right: as long as one of them fits on screen, it can always turn back in time.
-  // So when the better one starts to run out of room, take it. Decoration fish may wander off and return.
-  if (k.goesTo) {
-    const R = k.len * 0.95;
-    const room = (side) => {
-      const cx = k.x - Math.sin(k.a) * R * side, cy = k.y + Math.cos(k.a) * R * side;
-      return Math.min(cx, w - cx, cy, h - cy) - R;
-    };
-    const plus = room(1), minus = room(-1);
-    if (Math.max(plus, minus) < k.len * 0.3) {
-      need = plus > minus ? 1 : -1;
-      ease = 5;
-    }
-  }
-  k.turn += (need * maxTurn - k.turn) * Math.min(1, dt * ease);
+  const need = clamp(angDiff(Math.atan2(k.ty - k.y, k.tx - k.x), k.a), -1, 1);
+  k.turn += (need * maxTurn - k.turn) * Math.min(1, dt * 1.2);
   k.a += k.turn * dt;
-
-  // Speed: slow right down when hovered.
-  const want = k.hover || k.pillHover ? k.base * 0.15 : k.base;
-  k.v += (want - k.v) * Math.min(1, dt * 1.5);
-  k.ph += dt * (1 + (6 * k.v) / k.len); // tail beats faster when swimming faster
+  k.v += (k.base - k.v) * Math.min(1, dt * 1.5);
   k.x += Math.cos(k.a) * k.v * dt;
   k.y += Math.sin(k.a) * k.v * dt;
+}
+
+export function updateKoi(k, dt, w, h) {
+  // Labelled fish follow a route around the text (see route.js); the others wander freely.
+  if (k.route) swimRoute(k, dt);
+  else wander(k, dt, w, h);
+  k.ph += dt * (1 + (6 * k.v) / k.len); // tail beats faster when swimming faster
 
   // Every point follows the one in front at a fixed distance.
   const P = k.pts;

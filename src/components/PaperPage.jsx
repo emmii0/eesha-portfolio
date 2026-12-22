@@ -82,8 +82,8 @@ export default function PaperPage({ page, slug, fly = false }) {
     <div className={rising ? 'paper rising' : 'paper'}>
       <nav className="topbar" aria-label="Site">
         <Link to="/">← Pond</Link>
-        {isWriting ? <Link to="/about">About</Link> : <span aria-current="page">About</span>}
-        {slug === '' ? <span aria-current="page">Writing</span> : <Link to="/writing">Writing</Link>}
+        {/* About and Writing are separate places, so each bar only names its own. */}
+        {slug ? <Link to="/writing">Writing</Link> : <span aria-current="page">{isWriting ? 'Writing' : 'About'}</span>}
         {flying && !rising && (
           <button type="button" className="skip" onClick={() => dragonRef.current?.skip()} aria-label="Skip the dragon's flight">
             Skip ›

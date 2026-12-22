@@ -2,6 +2,7 @@
 // React (pages/Pond.jsx) creates it once and calls destroy() when you leave the page.
 import { clamp, rand } from './util.js';
 import { makeKoi, sizeKoi, updateKoi, drawKoi, drawKoiShadow, koiHit } from './koi.js';
+import { labelLift, planRoutes, LABEL_H } from './route.js';
 import { makeFloor, drawCaustics, makeDotSprite, makeBokeh, drawBokeh, drawRipples } from './water.js';
 import { LINK_SPOTS, DECOR, placePads, makePadSprite, makeLotusSprite, makePetalSprite, makePetal, updatePetal, drawPetal, drawSprite } from './lilies.js';
 
@@ -63,8 +64,9 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
 
     s.floor = makeFloor(w, h);
 
+    let title;
     const R = clamp(Math.min(w, h) * 0.075, 34, 80);
-    placePads(s.pads, w, h, R, (s.title = titleEl.getBoundingClientRect()), menuEl.offsetHeight);
+    placePads(s.pads, w, h, R, (title = titleEl.getBoundingClientRect()), menuEl.offsetHeight);
     for (const p of s.pads) {
       p.sprite = makePadSprite(p.r, p.seed);
       p.lotus = p.flower ? makeLotusSprite(p.r * 0.62, p.seed) : null;
@@ -82,6 +84,7 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
       if (k.pill) k.pillW = k.pill.offsetWidth;
     }
     s.menuH = menuEl.offsetHeight;
+    planRoutes(s.koi.filter((k) => k.pill), w, h - s.menuH, title);
   }
 
   function frame(now) {
@@ -155,26 +158,13 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
       drawKoi(ctx, k, t);
     }
 
-    // --- Move the label pills so they follow their fish (eased, so they glide instead of jitter) ---
+    // --- Move the label pills so they follow their fish (from the spine, not the swaying body, so they glide) ---
     for (const k of s.koi) {
       if (!k.pill) continue;
-      const mid = k.D[5];
-      const tx = clamp(mid.x - k.pillW / 2, 8, w - k.pillW - 8);
-      let ty = clamp(mid.y - k.len * 0.28 - 40, 8, h - s.menuH - 44);
-      // Keep labels off your name: slide along the top or bottom edge of the title instead.
-      const T = s.title;
-      if (tx < T.right && tx + k.pillW > T.left && ty < T.bottom + 8 && ty > T.top - 38) {
-        ty = ty + 15 < (T.top + T.bottom) / 2 ? T.top - 38 : T.bottom + 8;
-      }
-      // Two fish close together: the later label moves above or below the earlier one.
-      for (const o of s.koi) {
-        if (o === k) break;
-        if (o.pill && Math.abs(o.lx + o.pillW / 2 - tx - k.pillW / 2) < (o.pillW + k.pillW) / 2 + 6 && Math.abs(o.ly - ty) < 36) ty = o.ly + (ty < o.ly ? -38 : 38);
-      }
-      if (k.lx == null) { k.lx = tx; k.ly = ty; }
-      k.lx += (tx - k.lx) * Math.min(1, dt * 3);
-      k.ly += (ty - k.ly) * Math.min(1, dt * 3);
-      k.pill.style.transform = `translate3d(${k.lx}px, ${k.ly}px, 0)`;
+      const mid = k.pts[5];
+      const x = clamp(mid.x - k.pillW / 2, 8, w - k.pillW - 8);
+      const y = clamp(mid.y - labelLift(k), 8, h - s.menuH - LABEL_H);
+      k.pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       k.pill.classList.toggle('is-on', k.hover || k.pillHover);
     }
 
