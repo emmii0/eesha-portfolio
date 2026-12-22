@@ -1,7 +1,7 @@
 /* Global styles shared by every page. */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; background: #061616; color: #eef5f0; }
-a { color: #f0743a; }
+a { color: var(--koi); }
 
 /* Shared colours. The paper colour turns dark when the visitor's device is in dark mode. */
 :root {
@@ -11,6 +11,7 @@ a { color: #f0743a; }
   --soft: #6b645a; /* quieter text */
   --line: #d9cfbd; /* thin borders */
   --seal: #c33a2b; /* red accent, like an ink seal */
+  --koi: #f0743a; /* koi orange, the accent on pond-coloured pages */
 }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #131715; --ink: #ebe5d8; --soft: #a39d90; --line: #2c322f; }

@@ -1,6 +1,5 @@
 // Draws a page of text on a canvas, flowing around moving obstacles.
-// Used by the About and Writing pages. The dragon (step 6) will supply the obstacles;
-// for now a test circle does.
+// Used by the About and Writing pages. The dragon supplies the obstacles.
 import { prepareBlocks, layoutFlow } from './flow.js';
 
 export const TOP = 96; // space for the top bar
@@ -43,6 +42,7 @@ export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) 
     const t = now / 1000;
     if (page.blocks) {
       const obstacles = getObstacles(t, page.col, page.w);
+      const still = obstacles === page.lastObs; // the dragon is asleep
       // Same obstacles as last frame (e.g. the dragon is asleep): reuse the layout instead of redoing it.
       if (obstacles !== page.lastObs || page.blocks !== page.lastBlocks) {
         page.layout = layoutFlow(page.blocks, page.col, TOP, obstacles);
@@ -51,11 +51,11 @@ export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) 
       }
       const { lines, bottom } = page.layout;
 
-      // Canvas height follows the text (at least one screen tall, so the dragon can fly anywhere you see),
-      // but only ever grows, so the page doesn't jump while you scroll.
-      const h = Math.ceil(Math.max(bottom + 60, window.innerHeight));
-      if (h > page.height || canvas.width === 0) {
-        page.height = Math.max(h, page.height);
+      // While the dragon flies, the canvas is at least one screen tall and only ever grows, so the page
+      // doesn't jump. Once it sleeps, the canvas fits the text (or the coil, if the text is very short).
+      const h = Math.ceil(still ? Math.max(bottom + 60, 340) : Math.max(bottom + 60, window.innerHeight, page.height));
+      if (h !== page.height) {
+        page.height = h;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.style.height = `${page.height}px`;
         canvas.width = Math.round(page.w * dpr);

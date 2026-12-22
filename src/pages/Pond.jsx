@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { site, links } from '../content/site.js';
 import { koi } from '../content/koi.js';
+import { isSafeUrl } from '../isSafeUrl.js';
 import { createPond } from '../pond/scene.js';
 import { coverScreen } from '../components/Veil.jsx';
 import './Pond.css';
 
 // Only allow web links, email links and files from this site (e.g. /cv.pdf).
-const isSafeUrl = (u) => /^https?:\/\//.test(u) || /^mailto:/.test(u) || /^\/[\w./-]+$/.test(u);
 const padLinks = links.filter((l) => l.url && isSafeUrl(l.url));
 const labelled = koi.filter((k) => k.label && k.goesTo);
 const [firstName, ...rest] = site.name.split(' ');
