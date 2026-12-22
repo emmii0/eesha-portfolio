@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router';
+import { useTitle } from '../useTitle.js';
 import './PondPage.css';
 
 const PAGES = [['/about', 'About'], ['/projects', 'Projects'], ['/design', 'Design']];
@@ -6,6 +7,7 @@ const PAGES = [['/about', 'About'], ['/projects', 'Projects'], ['/design', 'Desi
 // The pond-coloured page shared by Projects, Design and "not found".
 export default function PondPage({ title, intro, children }) {
   const { pathname } = useLocation();
+  useTitle(title);
   return (
     <div className="pond-page">
       <nav aria-label="Site">

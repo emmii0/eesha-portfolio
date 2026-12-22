@@ -52,7 +52,7 @@
 .pond-title .hint {
   margin-top: 0.5em;
   font-size: 13px;
-  color: rgba(243, 238, 230, 0.55);
+  color: rgba(243, 238, 230, 0.78);
 }
 
 /* Glassy label pills (koi labels and lily pad links). */
@@ -94,7 +94,7 @@
 
 .pad-link {
   position: absolute;
-  z-index: 2;
+  z-index: 4; /* above the koi labels, so a passing fish never covers a real link */
   border-radius: 50%;
   display: flex;
   justify-content: center;
@@ -131,6 +131,9 @@
 }
 .swim-menu a:hover {
   color: #f4a3bd;
+}
+@media (max-width: 520px) {
+  .swim-menu span { flex-basis: 100%; text-align: center; } /* the three links share one row below */
 }
 
 /* During the koi leap, everything except the drawing fades away so the leaping fish is the focus. */

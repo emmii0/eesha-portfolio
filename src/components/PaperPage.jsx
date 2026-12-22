@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { createTextPage } from '../text/textPage.js';
 import { createDragon } from '../dragon/dragon.js';
 import { writing } from '../text/writing.js';
+import { useTitle } from '../useTitle.js';
 import './PaperPage.css';
 
 // The paper page shared by About and every writing piece: top bar, text flowing around the dragon,
@@ -31,6 +32,7 @@ export default function PaperPage({ page, slug, fly = false }) {
   const canvasRef = useRef(null);
   const dragonRef = useRef(null);
   const [flying, setFlying] = useState(fly);
+  useTitle(slug ? page.title : 'About');
   const others = writing.filter((w) => w.slug !== slug);
 
   useEffect(() => {

@@ -14,8 +14,17 @@ a { color: var(--koi); }
   --koi: #f0743a; /* koi orange, the accent on pond-coloured pages */
 }
 @media (prefers-color-scheme: dark) {
-  :root { --paper: #131715; --ink: #ebe5d8; --soft: #a39d90; --line: #2c322f; }
+  :root { --paper: #131715; --ink: #ebe5d8; --soft: #a39d90; --line: #2c322f; --seal: #e8705f; }
 }
+
+/* Scrollbars and the area behind the page match the page: paper follows the device, the pond is always dark. */
+html { color-scheme: dark; }
+html:has(.paper) { color-scheme: light dark; }
+body:has(.paper) { background: var(--paper); }
+
+/* A clear outline for keyboard users. Headings only get focus from the code (see App.jsx), so no outline there. */
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+h1:focus { outline: none; }
 
 /* Page-transition cover (see components/Veil.jsx). */
 .veil {

@@ -18,13 +18,15 @@ export function placePads(pads, w, h, R, title, bottom) {
   const gap = 18;
   for (const p of pads) {
     p.r = R * (p.scale || 1);
-    p.x = clamp(p.rel[0] * w, p.r * 0.6, w - p.r * 0.6);
+    const label = p.link ? 40 : 0; // room for the link's label under the pad
+    const side = p.link ? 60 : p.r * 0.6; // half a label's width, so it isn't cut off on narrow phones
+    p.x = clamp(p.rel[0] * w, side, w - side);
     p.y = p.rel[1] * h;
-    const overlapsTitle = p.x + p.r > title.left - gap && p.x - p.r < title.right + gap && p.y + p.r > title.top - gap && p.y - p.r < title.bottom + gap;
+    const overlapsTitle = p.x + p.r > title.left - gap && p.x - p.r < title.right + gap && p.y + p.r + label > title.top - gap && p.y - p.r < title.bottom + gap;
     if (overlapsTitle) {
-      p.y = p.y < (title.top + title.bottom) / 2 ? title.top - p.r - gap : title.bottom + p.r + gap + (p.link ? 30 : 0);
+      p.y = p.y < (title.top + title.bottom) / 2 ? title.top - p.r - label - gap : title.bottom + p.r + gap;
     }
-    p.y = clamp(p.y, p.r * 0.6, h - bottom - p.r - (p.link ? 40 : 8)); // link pads need room for their label
+    p.y = clamp(p.y, p.r * 0.6, h - bottom - p.r - (label || 8));
   }
 }
 

@@ -38,7 +38,7 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
     s.moon = makeMoonSprite(clamp(Math.min(w, h) * 0.035, 14, 30));
 
     const R = clamp(Math.min(w, h) * 0.075, 34, 80);
-    placePads(s.pads, w, h, R, titleEl.getBoundingClientRect(), menuEl.offsetHeight);
+    placePads(s.pads, w, h, R, (s.title = titleEl.getBoundingClientRect()), menuEl.offsetHeight);
     for (const p of s.pads) {
       p.sprite = makePadSprite(p.r, p.seed);
       p.lotus = p.flower ? makeLotusSprite(p.r * 0.62, p.seed) : null;
@@ -127,7 +127,12 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
       if (!k.pill) continue;
       const mid = k.D[5];
       const tx = clamp(mid.x - k.pillW / 2, 8, w - k.pillW - 8);
-      const ty = clamp(mid.y - k.len * 0.28 - 40, 8, h - s.menuH - 44);
+      let ty = clamp(mid.y - k.len * 0.28 - 40, 8, h - s.menuH - 44);
+      // Keep labels off your name: slide along the top or bottom edge of the title instead.
+      const T = s.title;
+      if (tx < T.right && tx + k.pillW > T.left && ty < T.bottom + 8 && ty > T.top - 38) {
+        ty = ty + 15 < (T.top + T.bottom) / 2 ? T.top - 38 : T.bottom + 8;
+      }
       if (k.lx == null) { k.lx = tx; k.ly = ty; }
       k.lx += (tx - k.lx) * Math.min(1, dt * 3);
       k.ly += (ty - k.ly) * Math.min(1, dt * 3);
@@ -169,6 +174,8 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
   const padHover = (p, on) => () => { p.hover = on; };
 
   resize();
+  let alive = true;
+  document.fonts.ready.then(() => alive && resize()); // the title and labels change size once the fonts arrive
   // Hovering a fish's label pill also slows that fish down.
   const pillListeners = s.koi.filter((k) => k.pill).map((k) => {
     const enter = () => { k.pillHover = true; };
@@ -208,6 +215,7 @@ export function createPond({ canvas, titleEl, menuEl, pillEls, padEls, koiList, 
       else onKoiClick({ goesTo: path });
     },
     destroy() {
+      alive = false;
       cancelAnimationFrame(raf);
       clearTimeout(leapTimer);
       canvas.removeEventListener('pointermove', onMove);

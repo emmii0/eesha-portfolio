@@ -192,7 +192,8 @@ export function createDragon({ fly, onSleep }) {
   }
 
   function obstacles(t, col, w) {
-    const key = `${w}|${col.x}|${col.w}|${window.innerHeight}`;
+    // Width only: phones change the height when the address bar hides, which must not re-plan the flight.
+    const key = `${w}|${col.x}|${col.w}`;
     if (key !== D.key) {
       D.key = key;
       build(col, w);
@@ -435,6 +436,7 @@ export function createDragon({ fly, onSleep }) {
 
   function draw(c, t, colors) {
     if (!D.P.length) return;
+    if (reduce) t = 0; // hold the mane, whiskers and tail still
     const ink = colors.ink, paper = colors.paper;
     const br = D.state === 'sleep' && !reduce ? 1 + 0.035 * Math.sin(t * 1.7) : 1; // slow breathing
     c.save();

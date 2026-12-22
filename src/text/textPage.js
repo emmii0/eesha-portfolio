@@ -78,6 +78,7 @@ export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) 
   // Re-measure on resize; recolour when the visitor switches light/dark mode.
   let resizeTimer = 0;
   const onResize = () => {
+    if (canvas.clientWidth === page.w) return; // only the height changed (a phone's address bar)
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(setup, 100);
   };

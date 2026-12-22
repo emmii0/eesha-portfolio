@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { site, links } from '../content/site.js';
 import { koi } from '../content/koi.js';
 import { isSafeUrl } from '../isSafeUrl.js';
+import { useTitle } from '../useTitle.js';
 import { createPond } from '../pond/scene.js';
 import { coverScreen } from '../components/Veil.jsx';
 import './Pond.css';
@@ -16,6 +17,7 @@ const fadeColor = (path) => (path.startsWith('/about') || path.startsWith('/writ
 
 export default function Pond() {
   const navigate = useNavigate();
+  useTitle();
   const canvasRef = useRef(null);
   const titleRef = useRef(null);
   const menuRef = useRef(null);
@@ -47,7 +49,7 @@ export default function Pond() {
   };
 
   return (
-    <div className="pond">
+    <main className="pond">
       {/* The drawing. aria-hidden: screen readers skip it and use the real links below. */}
       <canvas ref={canvasRef} aria-hidden="true" />
 
@@ -87,6 +89,6 @@ export default function Pond() {
           <Link key={k.goesTo} to={k.goesTo} onClick={(e) => onMenuClick(e, k.goesTo)}>{k.label}</Link>
         ))}
       </nav>
-    </div>
+    </main>
   );
 }

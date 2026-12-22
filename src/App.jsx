@@ -12,9 +12,15 @@ export default function App() {
   const { pathname } = useLocation();
   const how = useNavigationType();
 
-  // A link opens the new page at its top. Back/forward ('POP') is left to the browser.
+  // A link opens the new page at its top, and moves focus to its heading so screen readers
+  // announce the new page. Back/forward ('POP') is left to the browser.
   useEffect(() => {
-    if (how !== 'POP') window.scrollTo(0, 0);
+    if (how === 'POP') return;
+    window.scrollTo(0, 0);
+    const h1 = document.querySelector('h1');
+    if (!h1) return;
+    h1.tabIndex = -1;
+    h1.focus({ preventScroll: true });
   }, [pathname, how]);
 
   return (
