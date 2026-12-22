@@ -6,14 +6,15 @@ import { isSafeUrl } from '../isSafeUrl.js';
 import { useTitle } from '../useTitle.js';
 import { createPond } from '../pond/scene.js';
 import { coverScreen } from '../components/Veil.jsx';
+import { giveKoi } from '../dragon/handover.js';
+import { loadPaperFonts } from '../components/PaperPage.jsx';
 import './Pond.css';
 
 // Only allow web links, email links and files from this site (e.g. /cv.pdf).
 const padLinks = links.filter((l) => l.url && isSafeUrl(l.url));
 const labelled = koi.filter((k) => k.label && k.goesTo);
-const [firstName, ...rest] = site.name.split(' ');
-// About and writing pages are paper-coloured; the rest stay pond-coloured.
-const fadeColor = (path) => (path.startsWith('/about') || path.startsWith('/writing') ? 'var(--paper)' : 'var(--water)');
+// Writing pages are paper-coloured; the rest stay pond-coloured.
+const fadeColor = (path) => (path.startsWith('/writing') ? 'var(--paper)' : 'var(--water)');
 
 export default function Pond() {
   const navigate = useNavigate();
@@ -35,17 +36,24 @@ export default function Pond() {
       padEls: padRefs.current,
       koiList: koi,
       linkList: padLinks,
-      // Called a moment into the leap: fade the screen, then change page underneath the cover.
-      onKoiClick: (k) => coverScreen(fadeColor(k.goesTo), () => navigate(k.goesTo)),
+      // Called once only the chosen koi is left on screen.
+      onKoiClick: (k) => {
+        // The About koi swims on into the next page and becomes its dragon.
+        if (k.goesTo === '/about') {
+          giveKoi(k);
+          navigate('/about');
+        } else coverScreen(fadeColor(k.goesTo), () => navigate(k.goesTo));
+      },
     }));
+    loadPaperFonts(); // so the About text is ready when the koi gets there
     return pond.destroy;
   }, [navigate]);
 
-  // Bottom menu: plain clicks make the matching koi leap; Ctrl/Cmd-click still opens a new tab.
+  // Bottom menu: plain clicks choose the matching koi; Ctrl/Cmd-click still opens a new tab.
   const onMenuClick = (e, path) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    pondRef.current?.leapTo(path);
+    pondRef.current?.choosePath(path);
   };
 
   return (
@@ -54,10 +62,10 @@ export default function Pond() {
       <canvas ref={canvasRef} aria-hidden="true" />
 
       <header className="pond-title" ref={titleRef}>
-        <h1>
-          {firstName} <em>{rest.join(' ')}</em>
-        </h1>
-        <p>{site.tagline}</p>
+        <h1>{site.name}</h1>
+        <p className="tagline">
+          {site.tagline.map((line) => <span key={line}>{line} </span>)}
+        </p>
         <p className="hint">{site.hint}</p>
       </header>
 

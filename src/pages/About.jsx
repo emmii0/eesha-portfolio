@@ -1,9 +1,12 @@
 import { about } from '../content/about.js';
+import { peekKoi } from '../dragon/handover.js';
 import PaperPage from '../components/PaperPage.jsx';
 
-// The flight plays once per visit, and never with "reduce motion" on.
+// The flight plays once per visit, or whenever you arrive by clicking the About koi.
+// It never plays with "reduce motion" on.
 function shouldFly() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (peekKoi()) return true;
   try {
     return sessionStorage.getItem('dragonFlown') !== '1';
   } catch {

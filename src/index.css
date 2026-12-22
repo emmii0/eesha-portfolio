@@ -21,6 +21,9 @@ a { color: var(--koi); }
 html { color-scheme: dark; }
 html:has(.paper) { color-scheme: light dark; }
 body:has(.paper) { background: var(--paper); }
+/* While the paper slides up, the dark pond water is still behind it. */
+body:has(.paper.rising) { background: var(--water); }
+html:has(.paper) { overflow-y: scroll; } /* scrollbar there from the start, so the text doesn't shift sideways */
 
 /* A clear outline for keyboard users. Headings only get focus from the code (see App.jsx), so no outline there. */
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router';
 import { useTitle } from '../useTitle.js';
 import './PondPage.css';
 
-const PAGES = [['/about', 'About'], ['/projects', 'Projects'], ['/design', 'Design']];
+const PAGES = [['/about', 'About'], ['/writing', 'Writing'], ['/projects', 'Projects'], ['/design', 'Design']];
 
 // The pond-coloured page shared by Projects, Design and "not found".
 export default function PondPage({ title, intro, children }) {

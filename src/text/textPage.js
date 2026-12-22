@@ -16,7 +16,7 @@ const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyV
  */
 export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) {
   const ctx = canvas.getContext('2d');
-  const page = { w: 0, col: { x: 0, w: 0 }, blocks: null, height: 0, colors: {} };
+  const page = { w: 0, col: { x: 0, w: 0 }, blocks: [], height: 0, colors: {} };
   let raf = 0;
   let alive = true;
 
@@ -27,20 +27,20 @@ export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) 
   // Pick the column and (re)measure the text. Measuring needs the fonts loaded, or widths come out wrong.
   async function setup() {
     const w = canvas.clientWidth;
+    const pad = w < 600 ? 20 : 40;
+    const colW = Math.min(680, w - pad * 2);
+    page.w = w; // the dragon can already move while the fonts load
+    page.col = { x: Math.round((w - colW) / 2), w: colW };
     const blocks = getBlocks(w);
     await Promise.all([...new Set(blocks.map((b) => b.font))].map((f) => document.fonts.load(f)));
     if (!alive) return;
-    page.w = w;
-    const pad = w < 600 ? 20 : 40;
-    const colW = Math.min(680, w - pad * 2);
-    page.col = { x: Math.round((w - colW) / 2), w: colW };
     page.blocks = prepareBlocks(blocks);
     page.height = 0; // re-measured on the next frame
   }
 
   function frame(now) {
     const t = now / 1000;
-    if (page.blocks) {
+    if (page.w) {
       const obstacles = getObstacles(t, page.col, page.w);
       const still = obstacles === page.lastObs; // the dragon is asleep
       // Same obstacles as last frame (e.g. the dragon is asleep): reuse the layout instead of redoing it.
@@ -88,7 +88,7 @@ export function createTextPage({ canvas, getBlocks, getObstacles, drawExtras }) 
 
   readColors();
   setup();
-  raf = requestAnimationFrame(frame);
+  frame(performance.now()); // draw at once, so arriving from the pond shows no gap
 
   return {
     destroy() {

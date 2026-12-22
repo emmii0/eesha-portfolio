@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { createTextPage } from '../text/textPage.js';
 import { createDragon } from '../dragon/dragon.js';
+import { dropKoi, peekKoi } from '../dragon/handover.js';
 import { writing } from '../text/writing.js';
 import { useTitle } from '../useTitle.js';
 import './PaperPage.css';
 
-// The paper page shared by About and every writing piece: top bar, text flowing around the dragon,
-// then a list of writing underneath.
+// The paper page shared by About, Writing and every writing piece: top bar, then text flowing
+// around the dragon. The Writing pages also list the pieces underneath.
 
 // Text blocks for the canvas, sized for the page width.
 // Fonts: Instrument Serif for the big title (as on the pond), Shippori Mincho for reading.
@@ -23,49 +24,67 @@ function textBlocks(w, { title, date, lede, paragraphs }) {
   ].filter(Boolean);
 }
 
+// Fetch the fonts early (called from the pond), so the text is there as soon as the page opens.
+export function loadPaperFonts() {
+  const page = { title: 'a', date: 'a', lede: 'a', paragraphs: ['a'] };
+  for (const b of textBlocks(1200, page)) document.fonts.load(b.font);
+}
+
 /**
  * page: { title, date?, lede?, paragraphs }
- * slug: which writing piece this is (leave out on the About page)
+ * slug: which writing piece this is ('' = the Writing page itself; leave out on the About page)
  * fly:  true = the dragon flies in first; false = it is already asleep
  */
 export default function PaperPage({ page, slug, fly = false }) {
   const canvasRef = useRef(null);
   const dragonRef = useRef(null);
+  const skyRef = useRef(null);
   const [flying, setFlying] = useState(fly);
-  useTitle(slug ? page.title : 'About');
+  // Arriving by clicking the About koi: the page slides up like a sheet of paper, and the koi swims
+  // on above it (drawn on its own canvas, "sky"), turning into the dragon.
+  const [koi] = useState(() => (fly ? peekKoi() : null));
+  const [rising, setRising] = useState(Boolean(koi));
+  const isWriting = slug != null;
+  useTitle(isWriting ? page.title : 'About');
   const others = writing.filter((w) => w.slug !== slug);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // The dragon decides where it is each frame; the text page flows the text around it.
-    const dragon = (dragonRef.current = createDragon({ fly: flying, onSleep: () => setFlying(false) }));
+    const dragon = (dragonRef.current = createDragon({ fly: flying, onSleep: () => setFlying(false), koi }));
+    const canvas = canvasRef.current, sky = skyRef.current;
+    let lift = 0; // how far the paper still has to slide up
     const text = createTextPage({
-      canvas: canvasRef.current,
+      canvas,
       getBlocks: (w) => textBlocks(w, page),
-      getObstacles: dragon.obstacles,
-      drawExtras: (ctx, t, col, colors) => dragon.draw(ctx, t, colors),
+      getObstacles: (t, col, w) => {
+        lift = sky?.isConnected ? Math.max(0, canvas.getBoundingClientRect().top + window.scrollY) : 0;
+        return dragon.obstacles(t, col, w, lift);
+      },
+      drawExtras: (ctx, t, col, colors) => {
+        const inSky = lift > 0;
+        if (sky?.isConnected) drawInSky(sky, (c) => inSky && dragon.draw(c, t, colors));
+        if (inSky) return;
+        dragon.draw(ctx, t, colors);
+        if (sky?.isConnected) setRising(false); // the paper has arrived: from now on the page itself has the dragon
+      },
     });
-    return text.destroy;
+    return () => {
+      text.destroy();
+      dropKoi();
+    };
     // Only on first appearance: later changes to `flying` come from the dragon itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="paper">
+    <>
+    {rising && <canvas ref={skyRef} className="sky" aria-hidden="true" />}
+    <div className={rising ? 'paper rising' : 'paper'}>
       <nav className="topbar" aria-label="Site">
         <Link to="/">← Pond</Link>
-        {slug ? <Link to="/about">About</Link> : <span aria-current="page">About</span>}
-        {writing.length > 0 && (
-          <>
-            {/* A browser "popover": it closes by itself on Escape or a click outside. */}
-            <button type="button" className="menu-button" popoverTarget="writing-menu">Writing ▾</button>
-            <div id="writing-menu" className="writing-menu" popover="auto">
-              {writing.map((w) => (
-                <Link key={w.slug} to={`/writing/${w.slug}`} aria-current={w.slug === slug ? 'page' : undefined}>{w.title}</Link>
-              ))}
-            </div>
-          </>
-        )}
-        {flying && (
+        {isWriting ? <Link to="/about">About</Link> : <span aria-current="page">About</span>}
+        {slug === '' ? <span aria-current="page">Writing</span> : <Link to="/writing">Writing</Link>}
+        {flying && !rising && (
           <button type="button" className="skip" onClick={() => dragonRef.current?.skip()} aria-label="Skip the dragon's flight">
             Skip ›
           </button>
@@ -85,9 +104,9 @@ export default function PaperPage({ page, slug, fly = false }) {
         </article>
 
         <section className="more">
-          {others.length > 0 && (
+          {isWriting && others.length > 0 && (
             <>
-              <h2>{slug ? 'More writing' : 'Writing'}</h2>
+              {slug && <h2>More writing</h2>}
               <ul>
                 {others.map((w) => (
                   <li key={w.slug}>
@@ -100,9 +119,25 @@ export default function PaperPage({ page, slug, fly = false }) {
               </ul>
             </>
           )}
-          {slug && <Link className="back" to="/about">← Back to About</Link>}
+          {slug && <Link className="back" to="/writing">← All writing</Link>}
         </section>
       </main>
     </div>
+    </>
   );
+}
+
+// Draws one frame on the see-through canvas that covers the screen while the paper slides up.
+function drawInSky(sky, draw) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(sky.clientWidth * dpr), h = Math.round(sky.clientHeight * dpr);
+  if (sky.width !== w || sky.height !== h) {
+    sky.width = w;
+    sky.height = h;
+  }
+  const c = sky.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  c.translate(0, -window.scrollY);
+  draw(c);
 }

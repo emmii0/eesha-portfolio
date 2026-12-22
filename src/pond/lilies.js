@@ -200,7 +200,7 @@ export function makeLotusSprite(s, seed) {
   return { cv, size };
 }
 
-// A single loose petal floating on the water.
+// A single loose petal.
 export function makePetalSprite() {
   const size = 22;
   const { cv, c } = makeLayer(size, size);
@@ -212,11 +212,49 @@ export function makePetalSprite() {
   return { cv, size };
 }
 
-export function makePetals(w, h, count) {
-  return Array.from({ length: count }, () => ({
-    x: rand(0, w), y: rand(0, h), a: rand(0, TAU), va: rand(-0.3, 0.3),
-    vx: rand(4, 10), vy: rand(-2, 2), s: rand(0.7, 1.3), ph: rand(0, TAU),
-  }));
+// Petals drift down from above, land on the water, float for a while, then fade.
+// air: 1 = high above the pond, 0 = on the water. (x, y) is the spot on the water below it.
+export function makePetal(w, h, floating) {
+  return {
+    x: rand(0, w), y: rand(0.05, 0.95) * h, a: rand(0, TAU), va: rand(-0.5, 0.5),
+    vx: rand(3, 9), vy: rand(-2, 2), s: rand(0.7, 1.2), ph: rand(0, TAU),
+    air: floating ? 0 : 1, fall: rand(6, 9), age: floating ? rand(0, 12) : 0, life: rand(14, 20),
+  };
+}
+
+// Moves one petal. Returns true at the moment it touches the water.
+export function updatePetal(p, dt, t) {
+  p.a += p.va * dt;
+  if (p.air > 0) {
+    p.air = Math.max(0, p.air - dt / p.fall);
+    return p.air === 0;
+  }
+  p.age += dt;
+  p.x += (p.vx + Math.sin(t * 0.3 + p.ph) * 3) * dt;
+  p.y += p.vy * dt;
+  return false;
+}
+
+export function drawPetal(c, sp, p, t) {
+  const { air } = p;
+  c.save();
+  if (air > 0) {
+    // Its shadow on the water, meeting the petal as it lands.
+    c.globalAlpha = 0.16 * (1 - air);
+    c.fillStyle = '#000c0a';
+    c.beginPath();
+    c.ellipse(p.x + 30 * air, p.y + 40 * air, 6 * p.s, 3 * p.s, p.a, 0, TAU);
+    c.fill();
+  }
+  c.globalAlpha = air > 0 ? Math.min(1, (1 - air) * 5) : clamp((p.life - p.age) / 3, 0, 1);
+  // In the air it is nearer to us (bigger), sways from side to side and tumbles.
+  const sway = Math.sin(t * 1.1 + p.ph) * 26 * Math.min(1, air * 3);
+  c.translate(p.x - air * 90 + sway, p.y - air * 230);
+  c.rotate(p.a + sway * 0.02);
+  const sc = p.s * (1 + air * 0.8), tumble = 1 - Math.min(1, air * 4) * (0.5 - 0.5 * Math.cos(t * 1.7 + p.ph)) * 0.75;
+  c.scale(sc, sc * tumble);
+  c.drawImage(sp.cv, -sp.size / 2, -sp.size / 2, sp.size, sp.size);
+  c.restore();
 }
 
 // Draw a sprite centred at (x, y), rotated by a radians and scaled by sc.
