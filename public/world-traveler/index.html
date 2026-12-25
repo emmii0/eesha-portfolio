@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#060b10" />
+    <meta name="description" content="Three small browser games, each built from an idea in computer science that you learn by playing." />
+    <title>World Traveler</title>
+    <script>
+      // Some hosts open a folder without its final slash, which breaks every link on the page.
+      if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 30V14a12 12 0 0 1 24 0v16z' fill='%23f2b84b'/><path d='M16 2a12 12 0 0 1 12 12v16H16z' fill='%23274f78'/></svg>" />
+    <link rel="stylesheet" crossorigin href="./assets/index-Cv_sDOgf.css">
+  </head>
+  <body>
+    <header>
+      <h1>World Traveler</h1>
+      <p>Three small games. Each one is built from an idea in computer science, and you learn it by playing.</p>
+    </header>
+
+    <main>
+      <a class="door library" href="library.html">
+        <svg viewBox="0 34 800 666" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <radialGradient id="lamp" cx="0.5" cy="0.6" r="0.7">
+              <stop offset="0" stop-color="#ffe9b0" />
+              <stop offset="0.45" stop-color="#f2b84b" />
+              <stop offset="1" stop-color="#8a5a16" />
+            </radialGradient>
+            <radialGradient id="spill" cx="0.5" cy="0.62" r="0.48">
+              <stop offset="0" stop-color="#f2b84b" stop-opacity="0.5" />
+              <stop offset="1" stop-color="#f2b84b" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="shelf" width="150" height="96" patternUnits="userSpaceOnUse">
+              <rect width="150" height="96" fill="#061510" />
+              <path fill="#14382c" d="M6 22h12v62H6zM36 30h16v54H36zM84 18h13v66H84zM118 34h10v50h-10z" />
+              <path fill="#1d3f4c" d="M20 16h14v68H20zM68 26h14v58H68zM130 24h14v60h-14z" />
+              <path fill="#3d3a1c" d="M54 20h12v64H54zM99 28h17v56H99z" />
+              <path fill="#0c241b" d="M0 84h150v12H0z" />
+            </pattern>
+            <clipPath id="arch"><path d="M270 640V340a130 150 0 0 1 260 0v300z" /></clipPath>
+          </defs>
+          <rect x="-800" width="2400" height="900" fill="url(#shelf)" />
+          <rect x="-800" y="640" width="2400" height="260" fill="#0a2018" />
+          <path d="M270 640h260l190 260H80z" fill="#f2b84b" opacity="0.28" />
+          <rect width="800" height="900" fill="url(#spill)" />
+          <path d="M240 640V336a160 182 0 0 1 320 0v304z" fill="#123228" />
+          <g clip-path="url(#arch)">
+            <rect x="270" y="180" width="260" height="460" fill="url(#lamp)" />
+            <g fill="none" stroke="#3b2410" stroke-linecap="round">
+              <path stroke-width="22" d="M400 640c4-60-4-90 0-136" />
+              <path stroke-width="13" d="M400 510c-14-44-52-44-62-86M400 510c14-44 52-44 62-86" />
+              <path stroke-width="8" d="M338 424c-4-32-26-36-30-62M338 424c4-32 22-36 26-62M462 424c-4-32-22-36-26-62M462 424c4-32 26-36 30-62" />
+            </g>
+            <g fill="#1f6350" stroke="#ffe3a0" stroke-width="3">
+              <path d="M380 474h40v52h-40z" />
+              <path fill="#2f4a80" d="M320 396h36v46h-36zM444 396h36v46h-36z" />
+              <path fill="#86451f" d="M292 330h32v42h-32zM420 330h32v42h-32z" />
+              <path fill="#5a3a72" d="M348 330h32v42h-32zM476 330h32v42h-32z" />
+            </g>
+          </g>
+          <g clip-path="url(#arch)" fill="#1a4233" stroke="#0a2018" stroke-width="4">
+            <path class="leaf-left" d="M270 170h58v470h-58z" />
+            <path class="leaf-right" d="M472 170h58v470h-58z" />
+          </g>
+        </svg>
+        <span class="words">
+          <span class="name">The Living Library</span>
+          <span class="about">Keep a tree of books in order before its branches snap.</span>
+        </span>
+      </a>
+
+      <a class="door gotham" href="gotham.html">
+        <svg viewBox="0 34 800 666" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c3f63" />
+              <stop offset="1" stop-color="#9cc7e6" />
+            </linearGradient>
+            <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#ffe27a" stop-opacity="0" />
+              <stop offset="1" stop-color="#ffe27a" stop-opacity="0.4" />
+            </linearGradient>
+            <pattern id="wall" width="26" height="26" patternUnits="userSpaceOnUse">
+              <rect width="26" height="26" fill="#0f1c2a" />
+              <path d="M0 0h7v26H0z" fill="#15273a" />
+            </pattern>
+            <pattern id="slats" width="40" height="24" patternUnits="userSpaceOnUse">
+              <rect width="40" height="24" fill="#2b4158" />
+              <path d="M0 18h40v6H0z" fill="#17283a" />
+            </pattern>
+            <pattern id="rain" width="90" height="130" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+              <path d="M12 8v34M55 60v40M80 12v22" stroke="#a9c9e4" stroke-width="1.5" opacity="0.3" />
+            </pattern>
+            <clipPath id="opening"><path d="M250 330h300v310H250z" /></clipPath>
+          </defs>
+          <rect x="-800" width="2400" height="900" fill="#070e17" />
+          <path d="M610 270 474 125h190z" fill="url(#beam)" />
+          <ellipse cx="570" cy="112" rx="104" ry="62" fill="#ffe27a" />
+          <!-- A plain bat of our own, not the film or comic emblem. -->
+          <path fill="#101a26" d="M570 92l7 10 9-3-2 13c18-12 38-13 56-4-13 4-18 12-18 23-12-7-22-6-30 2l-22 20-22-20c-8-8-18-9-30-2 0-11-5-19-18-23 18-9 38-8 56 4l-2-13 9 3z" />
+          <rect x="-800" y="250" width="2400" height="390" fill="url(#wall)" />
+          <path d="M-800 236h2400v18H-800z" fill="#22384f" />
+          <rect x="-800" y="640" width="2400" height="260" fill="#0b1622" />
+          <path d="M250 640h300l170 260H80z" fill="#7fb2d8" opacity="0.26" />
+          <path d="M232 312h336v328H232z" fill="#22384f" />
+          <g clip-path="url(#opening)">
+            <rect x="250" y="330" width="300" height="310" fill="url(#inside)" />
+            <path fill="#14283c" d="M250 330h54v310h-54zM496 330h54v310h-54zM320 440h40v170h-40zM440 440h40v170h-40z" />
+            <path fill="#060d15" d="M400 498a15 17 0 1 1 .1 0zM377 508c14-9 32-9 46 0l7 62-9 2-3 68h-15l-3-48-3 48h-15l-3-68-9-2z" />
+            <rect class="shutter" x="250" y="210" width="300" height="240" fill="url(#slats)" />
+          </g>
+          <rect x="-800" width="2400" height="900" fill="url(#rain)" />
+        </svg>
+        <span class="words">
+          <span class="name">Gotham</span>
+          <span class="about">Escape a dark warehouse by outthinking whoever is searching it.</span>
+        </span>
+      </a>
+
+      <a class="door castle" href="castle.html">
+        <svg viewBox="0 34 800 666" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <radialGradient id="candlelight" cx="0.32" cy="0.62" r="0.75">
+              <stop offset="0" stop-color="#ffd79a" />
+              <stop offset="0.35" stop-color="#c9742c" />
+              <stop offset="1" stop-color="#2a130a" />
+            </radialGradient>
+            <radialGradient id="seep" cx="0.5" cy="0.62" r="0.46">
+              <stop offset="0" stop-color="#ff9a45" stop-opacity="0.42" />
+              <stop offset="1" stop-color="#ff9a45" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="blocks" width="132" height="84" patternUnits="userSpaceOnUse">
+              <rect width="132" height="84" fill="#150c08" />
+              <path fill="#33231a" d="M3 3h126v36H3z" />
+              <path fill="#3b2a1f" d="M-63 45H63v36H-63zM69 45h126v36H69z" />
+            </pattern>
+            <clipPath id="gate"><path d="M270 640V350c0-80 60-140 130-180 70 40 130 100 130 180v290z" /></clipPath>
+          </defs>
+          <rect x="-800" width="2400" height="900" fill="#090507" />
+          <circle cx="612" cy="112" r="34" fill="#d8e4f4" />
+          <path fill="url(#blocks)" d="M-800 200H90v-60h60v60h40v-60h60v60h40v-60h60v60h100v-60h60v60h40v-60h60v60h40v-60h60v60h830v700H-800z" />
+          <rect x="-800" y="640" width="2400" height="260" fill="#1a0f0a" />
+          <path d="M270 640h260l190 260H80z" fill="#ff9a45" opacity="0.24" />
+          <rect width="800" height="900" fill="url(#seep)" />
+          <path d="M238 640V346c0-98 72-168 162-216 90 48 162 118 162 216v294z" fill="#4a372a" />
+          <g clip-path="url(#gate)">
+            <rect x="270" y="150" width="260" height="490" fill="url(#candlelight)" />
+            <path fill="#d5e6f8" d="M446 610c-8 0-10 14-20 14s-10-14-18-14c4-60 2-110 8-150 6-34 20-50 38-50s34 16 38 50c6 40 4 90 10 150-10 0-10 14-20 14s-10-14-18-14-8 14-18 14z" opacity="0.94" />
+            <path fill="#16263c" d="M441 452a7 11 0 1 0 .1 0zM467 452a7 11 0 1 0 .1 0zM454 482a5 8 0 1 0 .1 0z" />
+            <path fill="#f4e6c4" d="M336 520h28v104h-28z" />
+            <path fill="#ffe9b8" d="M350 462c20 26 16 50 0 50s-20-24 0-50z" />
+            <path fill="#8a5c1d" d="M318 620h64v14h-64z" />
+          </g>
+          <g clip-path="url(#gate)" fill="#5a3519" stroke="#1a0d06" stroke-width="4">
+            <path class="leaf-left" d="M262 150h62v490h-62zM293 150v490M262 300h62M262 520h62" />
+            <path class="leaf-right" d="M476 150h62v490h-62zM507 150v490M476 300h62M476 520h62" />
+          </g>
+        </svg>
+        <span class="words">
+          <span class="name">The Abandoned Castle</span>
+          <span class="about">Search by candlelight for what the ghosts have lost.</span>
+        </span>
+      </a>
+    </main>
+
+    <footer>Gotham is a non-commercial fan project. Batman and related characters belong to DC.</footer>
+  </body>
+</html>

@@ -16,6 +16,9 @@ export default function Projects() {
                 {p.tags.map((t) => <li key={t}>{t}</li>)}
               </ul>
             )}
+            {p.play && isSafeUrl(p.play) && (
+              <a href={p.play} target="_blank" rel="noreferrer" aria-label={`Play ${p.title}`}>Play →</a>
+            )}
             {p.link && isSafeUrl(p.link) && (
               <a href={p.link} target="_blank" rel="noreferrer" aria-label={`View code for ${p.title}`}>View code →</a>
             )}

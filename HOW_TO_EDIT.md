@@ -93,6 +93,8 @@ Open `src/content/projects.js`. Paste this above the final `];` and fill it in:
 ```
 
 - `link: ''` hides the "View code" link.
+- To add a "Play" link, add a line like `play: '/world-traveler/index.html',`.
+- **To update the World Traveler games:** in that project's `game` folder run `npm run build`. Then delete everything inside `public/world-traveler` here, and copy in everything from `game/dist`.
 - Projects appear in the same order as in the file, so put your best one first.
 - **To add a picture:** make a folder called `projects` inside `public`, put the picture in it, and write `image: '/projects/my-project.png'`. Leave the word `public` out of that path.
 

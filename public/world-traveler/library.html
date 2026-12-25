@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071a13" />
+    <meta name="description" content="Shelve and fetch books on a living search tree. A short browser game about how data structures work." />
+    <title>The Living Library</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='3' width='20' height='26' rx='2' fill='%231f6350' stroke='%23f2b84b' stroke-width='2'/></svg>" />
+    <script type="module" crossorigin src="./assets/library-DmXyi0JR.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/sound-CfYpnHxK.js">
+    <link rel="stylesheet" crossorigin href="./assets/library-Bg5Q-kdl.css">
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <main>
+      <section id="title" class="desk">
+        <h1>The Living Library</h1>
+        <p>You are the night librarian. The books grow on a tree, in alphabetical order, and it is your job to keep it that way.</p>
+        <div id="nights" class="row"></div>
+        <a class="leave" href="index.html">Back to the entrance</a>
+      </section>
+
+      <header id="top" hidden>
+        <div id="lanterns" role="img"></div>
+        <div class="tools">
+          <button id="why" class="tool">Why?</button>
+          <button id="sound" class="tool" aria-pressed="false">Sound off</button>
+          <button id="pause" class="tool">Pause</button>
+        </div>
+      </header>
+
+      <div id="books"></div>
+
+      <section id="desk" class="desk" hidden>
+        <p id="prompt"></p>
+        <div id="jobs" class="row">
+          <button id="shelve" class="slip-button"><span class="verb">Shelve <kbd>S</kbd></span><span id="shelve-title"></span></button>
+          <button id="rescue" class="slip-button urgent"><span class="verb">⚠ Rescue <kbd>R</kbd></span><span id="rescue-title"></span><span class="patience"><span id="strain"></span></span></button>
+          <button id="fetch" class="slip-button"><span class="verb">Fetch <kbd>F</kbd></span><span id="fetch-title"></span><span class="patience"><span id="patience"></span></span></button>
+        </div>
+        <div id="turns" class="row" hidden>
+          <button id="turn-left" class="slip-button"><span class="verb">Turn left <kbd>←</kbd></span><span id="turn-left-note"></span></button>
+          <button id="turn-right" class="slip-button"><span class="verb">Turn right <kbd>→</kbd></span><span id="turn-right-note"></span></button>
+          <button id="turn-cancel" class="tool">Cancel</button>
+        </div>
+        <div id="sides" class="row" hidden>
+          <button id="left" class="slip-button"><span class="verb">Before <kbd>←</kbd></span><span>Go left</span></button>
+          <button id="right" class="slip-button"><span class="verb">After <kbd>→</kbd></span><span>Go right</span></button>
+        </div>
+      </section>
+      <p id="spoken" class="unseen" role="status"></p>
+    </main>
+
+    <dialog id="card" aria-labelledby="card-heading">
+      <h2 id="card-heading"></h2>
+      <div id="card-body"></div>
+      <div class="row">
+        <button id="card-main" class="slip-button"></button>
+        <button id="card-other" class="quiet"></button>
+      </div>
+    </dialog>
+
+    <p id="no-3d" hidden>
+      This game needs 3D graphics, and this browser has them turned off. Try another browser, or turn on hardware acceleration in this one's settings.
+    </p>
+    <noscript>This game needs JavaScript. Turn it on for this page, then reload.</noscript>
+  </body>
+</html>

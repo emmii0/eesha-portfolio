@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0705" />
+    <meta name="description" content="Search a dark castle by candlelight and give the ghosts back what they lost. A short browser game about stacks and queues." />
+    <title>The Abandoned Castle</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231d100a'/><path d='M12 15h8v13h-8z' fill='%23f4e6c4'/><path d='M16 3c4 5 4 10 0 10s-4-5 0-10z' fill='%23ffb765'/></svg>" />
+    <script type="module" crossorigin src="./assets/castle-QL9TYGVs.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/sound-CfYpnHxK.js">
+    <link rel="stylesheet" crossorigin href="./assets/castle-DrXVAsSn.css">
+  </head>
+  <body class="resting">
+    <main>
+      <div id="view">
+        <canvas id="stage" aria-hidden="true"></canvas>
+        <div id="veil"></div>
+        <div id="targets" role="group" aria-label="Things in this room" hidden></div>
+        <p id="prompt" hidden></p>
+      </div>
+
+      <section id="title">
+        <h1>The Abandoned Castle</h1>
+        <p>The ghosts here cannot leave without the things they lost. Find each one by candlelight and hand it over before the candle burns out.</p>
+        <div id="nights"></div>
+        <a href="index.html">Back to the entrance</a>
+      </section>
+
+      <header id="top" hidden>
+        <ol id="line"></ol>
+        <div class="tools">
+          <button id="why" class="tool">Why?</button>
+          <button id="sound" class="tool" aria-pressed="false">Sound off</button>
+          <button id="pause" class="tool">Pause</button>
+        </div>
+      </header>
+
+      <aside id="panel" hidden>
+        <div id="candle" role="img"><span id="wax"><span id="wick"></span></span></div>
+        <div id="satchel" role="img"><div id="slots"></div></div>
+        <div id="coffer" role="img" hidden><p>Coffer</p><div id="coffer-slots"></div></div>
+        <div id="actions">
+          <button id="give" class="plate"><span></span> <kbd>G</kbd></button>
+          <button id="put" class="plate dim">Put it down <kbd>X</kbd></button>
+          <button id="tip" class="plate dim" hidden><span></span> <kbd>T</kbd></button>
+        </div>
+      </aside>
+      <p id="spoken" class="unseen" role="status"></p>
+    </main>
+
+    <dialog id="card" aria-labelledby="card-heading">
+      <h2 id="card-heading"></h2>
+      <div id="card-body"></div>
+      <div class="row">
+        <button id="card-main" class="plate"></button>
+        <button id="card-other" class="quiet"></button>
+      </div>
+    </dialog>
+
+    <p id="no-3d" hidden>
+      This game needs 3D graphics, and this browser has them turned off. Try another browser, or turn on hardware acceleration in this one's settings.
+    </p>
+    <noscript>This game needs JavaScript. Turn it on for this page, then reload.</noscript>
+  </body>
+</html>
